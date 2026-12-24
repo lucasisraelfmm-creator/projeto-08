@@ -27,7 +27,7 @@ footer{padding:24px 16px 40px;text-align:center;font-size:13px;color:var(--soft)
 <script>{
 const $=i=>document.getElementById(i),M=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const T=$('tr'),F=$('f'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,BG=25,DIAS=3;let D=[],KEY,at=-1,tm=0,built=false,layer=0,shown=-1;
-const un=async f=>{const r=await fetch(f);if(!r.ok)throw new Error('rede');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))};
+const un=async f=>{const r=await fetch(f+'?v=1798084715');if(!r.ok)throw new Error('rede');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))};
 const mes=d=>M[+d.d.slice(5,7)-1]+' de '+d.d.slice(0,4);
 // as paisagens seguem o dia: amanhece e escurece 3 vezes, e a última foto cai na noite
 const scene=i=>{const n=Math.floor(i*BG*DIAS/D.length)%BG;if(n===shown)return;shown=n;const im=new Image();im.onload=()=>{if(shown!==n)return;const b=document.querySelectorAll('.bg');layer^=1;b[layer].style.backgroundImage='url(b'+n+'.webp)';b[layer].classList.add('s');b[layer^1].classList.remove('s')};im.src='b'+n+'.webp';new Image().src='b'+(n+1)%BG+'.webp'};
@@ -49,6 +49,6 @@ addEventListener('keydown',e=>{if(!F.classList.contains('o')||e.target.id==='sk'
 const start=({n,a})=>{D=a;D.forEach(d=>d.t='data:image/'+(d.v?'jpeg':'webp')+';base64,'+d.t);const f=D.filter(d=>!d.v).length;$('nm').textContent=n;document.title=n;$('s').textContent=f+' fotos e '+(D.length-f)+' vídeos';
  let h='',g;D.forEach((d,i)=>{const q=mes(d);if(q!==g){h+=(g?'</div></section>':'')+'<section><h2>'+q+'</h2><div class="g">';g=q}h+='<button class="c"><img alt="Item '+(i+1)+'"><b>'+(i+1)+'</b>'+(d.v?'<i>▶</i>':'')+'</button>'});$('m').innerHTML=h+'</div></section>';
  document.querySelectorAll('.c').forEach((e,i)=>{e.firstChild.src=D[i].t;e.onclick=()=>fo(i)});$('ab').hidden=false};
-$('lk').onsubmit=async e=>{e.preventDefault();$('er').textContent='Abrindo…';try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('pw').value.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
-KEY=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from('f0ed3308edc0c226207e232884b53090'.match(/../g),x=>parseInt(x,16))},m,{name:'AES-GCM',length:256},false,['decrypt']);const a=JSON.parse(new TextDecoder().decode(await un('d.bin')));$('lk').remove();start(a)}catch(x){$('er').textContent=x.name==='OperationError'?'Senha errada. Confira os tracinhos.':'Não carregou. Confira a internet e tente de novo.'}};
+$('lk').onsubmit=async e=>{e.preventDefault();$('er').textContent='Abrindo…';try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(($('pw').value.toLowerCase().replace(/[^a-z0-9]/g,'').match(/.{1,4}/g)||['']).join('-')),'PBKDF2',false,['deriveKey']);
+KEY=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:Uint8Array.from('f0ed3308edc0c226207e232884b53090'.match(/../g),x=>parseInt(x,16))},m,{name:'AES-GCM',length:256},false,['decrypt']);const a=JSON.parse(new TextDecoder().decode(await un('d.bin')));$('lk').remove();start(a)}catch(x){$('er').textContent=x.name==='OperationError'?'Senha errada. Confira as letras e os números.':'Não carregou. Confira a internet e tente de novo.'}};
 }</script></body></html>
